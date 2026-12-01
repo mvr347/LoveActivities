@@ -260,6 +260,16 @@ public class SessionManager {
         session.startGame();
     }
 
+    /**
+     * Name of the second side of a session for menus and chat: the player's name, or - against an NPC - the NPC's own
+     * name (2026-11-30: boards showed "Игрок 2" / "P2" / "Бот" because the NPC is not an online player).
+     */
+    public String p2Name(GameSession session, Player p2, String fallback) {
+        if (p2 != null) return p2.getName();
+        if (session != null && isNpc(session.getPlayer2())) return getNpcName(session.getSessionId());
+        return fallback;
+    }
+
     public boolean isInGame(UUID uuid) { return sessionsByPlayer.containsKey(uuid); }
     public GameSession getSession(UUID uuid) { return sessionsByPlayer.get(uuid); }
     public GameSession getSessionById(UUID sessionId) { return sessionsById.get(sessionId); }

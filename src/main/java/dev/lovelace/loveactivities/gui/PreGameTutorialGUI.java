@@ -47,7 +47,7 @@ public class PreGameTutorialGUI extends AbstractGUI {
         setItem(0, plugin.getHeadManager().createBuilder("game_icons." + gameType.getIconKey())
                 .name("<yellow>Вы впервые играете в " + gameType.getNameRu() + "!</yellow>")
                 .lore(
-                        "<gray>Соперник: <white>" + (opponent != null ? opponent.getName() : "Бот") + "</white></gray>",
+                        "<gray>Соперник: <white>" + (opponent != null ? opponent.getName() : "Соперник") + "</white></gray>",
                         "<gray>Хотите ознакомиться с краткими правилами перед началом?</gray>"
                 )
                 .build());

@@ -61,14 +61,14 @@ public class DiceGUI extends AbstractGUI {
             timerItem.lore(BetLore.withRest(game.getBet() * 2,
                     "",
                     isP1Turn ? "<yellow>Бросает: <white>" + (p1 != null ? p1.getName() : "Игрок 1") + "</white></yellow>" :
-                               "<yellow>Бросает: <white>" + (p2 != null ? p2.getName() : "Игрок 2") + "</white></yellow>"
+                               "<yellow>Бросает: <white>" + plugin.getSessionManager().p2Name(game, p2, "Игрок 2") + "</white></yellow>"
             ));
         } else {
             timerItem.lore(
                     "<gray>Режим: <white>Без ставки</white></gray>",
                     "",
                     isP1Turn ? "<yellow>Бросает: <white>" + (p1 != null ? p1.getName() : "Игрок 1") + "</white></yellow>" :
-                               "<yellow>Бросает: <white>" + (p2 != null ? p2.getName() : "Игрок 2") + "</white></yellow>"
+                               "<yellow>Бросает: <white>" + plugin.getSessionManager().p2Name(game, p2, "Игрок 2") + "</white></yellow>"
             );
         }
         setItem(4, timerItem.build());
@@ -146,7 +146,7 @@ public class DiceGUI extends AbstractGUI {
         ItemBuilder p2Head;
         if (!isP1Turn) {
             p2Head = ItemBuilder.skull().playerHead(game.getPlayer2())
-                    .name("<gradient:#FF9966:#FF5E62><bold>" + (p2 != null ? p2.getName() : "Игрок 2") + "</bold></gradient>")
+                    .name("<gradient:#FF9966:#FF5E62><bold>" + plugin.getSessionManager().p2Name(game, p2, "Игрок 2") + "</bold></gradient>")
                     .lore(
                             "<green><bold>▶ ВАШ ХОД!</bold></green>",
                             "<gray>Результат: <yellow><bold>" + p2Combo + "</bold></yellow></gray>",
@@ -155,7 +155,7 @@ public class DiceGUI extends AbstractGUI {
                     .glow(true);
         } else {
             p2Head = ItemBuilder.base64Head(inactiveTex)
-                    .name("<gray><bold>" + (p2 != null ? p2.getName() : "Игрок 2") + " (Ожидание)</bold></gray>")
+                    .name("<gray><bold>" + plugin.getSessionManager().p2Name(game, p2, "Игрок 2") + " (Ожидание)</bold></gray>")
                     .lore(
                             "<dark_gray>Ожидает хода...</dark_gray>",
                             "<gray>Результат: <yellow>" + p2Combo + "</yellow></gray>"

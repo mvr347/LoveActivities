@@ -211,7 +211,7 @@ public class RPSGame implements GameSession {
             SoundUtil.playLoss(p2);
         } else if (cmp < 0) {
             scoreP2++;
-            lastRoundResultText = "Победа " + (p2 != null ? p2.getName() : "P2") + "!";
+            lastRoundResultText = "Победа " + dev.lovelace.loveactivities.LoveActivities.getInstance().getSessionManager().p2Name(this, p2, "P2") + "!";
             SoundUtil.playSuccess(p2);
             SoundUtil.playLoss(p1);
         } else {

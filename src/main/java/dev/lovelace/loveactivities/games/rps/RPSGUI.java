@@ -55,12 +55,12 @@ public class RPSGUI extends AbstractGUI {
 
         if (game.getBet() > 0) {
             timerItem.lore(BetLore.withRest(game.getBet() * 2,
-                    "<gray>Счёт: <yellow>" + (p1 != null ? p1.getName() : "P1") + " [" + game.getScoreP1() + "]</yellow> : <yellow>[" + game.getScoreP2() + "] " + (p2 != null ? p2.getName() : "P2") + "</yellow></gray>"
+                    "<gray>Счёт: <yellow>" + (p1 != null ? p1.getName() : "P1") + " [" + game.getScoreP1() + "]</yellow> : <yellow>[" + game.getScoreP2() + "] " + plugin.getSessionManager().p2Name(game, p2, "P2") + "</yellow></gray>"
             ));
         } else {
             timerItem.lore(
                     "<gray>Режим: <white>Без ставки</white></gray>",
-                    "<gray>Счёт: <yellow>" + (p1 != null ? p1.getName() : "P1") + " [" + game.getScoreP1() + "]</yellow> : <yellow>[" + game.getScoreP2() + "] " + (p2 != null ? p2.getName() : "P2") + "</yellow></gray>"
+                    "<gray>Счёт: <yellow>" + (p1 != null ? p1.getName() : "P1") + " [" + game.getScoreP1() + "]</yellow> : <yellow>[" + game.getScoreP2() + "] " + plugin.getSessionManager().p2Name(game, p2, "P2") + "</yellow></gray>"
             );
         }
         setItem(4, timerItem.build());
@@ -84,7 +84,7 @@ public class RPSGUI extends AbstractGUI {
         // Player 2 Info at Slot 16
         String p2Status = game.getChoiceP2() != null ? "<green>ВЫБРАНО ✔</green>" : "<yellow>ВЫБИРАЕТ...</yellow>";
         setItem(16, ItemBuilder.skull().playerHead(game.getPlayer2())
-                .name("<gradient:#FF9966:#FF5E62><bold>" + (p2 != null ? p2.getName() : "Игрок 2") + "</bold></gradient>")
+                .name("<gradient:#FF9966:#FF5E62><bold>" + plugin.getSessionManager().p2Name(game, p2, "Игрок 2") + "</bold></gradient>")
                 .lore(
                         "<gray>Побед в серии: <yellow><bold>" + game.getScoreP2() + "</bold></yellow></gray>",
                         "<gray>Статус: " + p2Status + "</gray>"
@@ -115,7 +115,7 @@ public class RPSGUI extends AbstractGUI {
                     .build());
 
             setItem(24, ItemBuilder.base64Head(p2ChoiceTex)
-                    .name("<yellow><bold>" + (p2 != null ? p2.getName() : "P2") + ": " + game.getChoiceP2().getNameRu() + "</bold></yellow>")
+                    .name("<yellow><bold>" + plugin.getSessionManager().p2Name(game, p2, "P2") + ": " + game.getChoiceP2().getNameRu() + "</bold></yellow>")
                     .build());
         } else {
             // Rock
