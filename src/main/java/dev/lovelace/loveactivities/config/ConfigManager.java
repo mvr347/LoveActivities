@@ -98,9 +98,13 @@ public class ConfigManager {
     }
 
     private boolean npcDialoguesEnabled;
-    /** {npc} already carries its own &a colour (see NpcNames), so the format adds none. */
-    public static final String DEFAULT_DIALOGUE_FORMAT = "{npc} <dark_gray>»</dark_gray> <gray>{text}</gray>";
+    /**
+     * 2026-11-30: one look for every NPC chat line on the server: {@code [Name] >> text}. {npc} is the plain name
+     * here (NpcManager#speak strips the colour NpcNames adds for titles), so the name is gold like in the other plugins.
+     */
+    public static final String DEFAULT_DIALOGUE_FORMAT = "<gold>[{npc}]</gold> <dark_gray>>></dark_gray> <gray>{text}</gray>";
     private static final java.util.Set<String> LEGACY_DIALOGUE_FORMATS = java.util.Set.of(
+            "{npc} <dark_gray>»</dark_gray> <gray>{text}</gray>",
             "<gradient:#FF9966:#FF5E62>[{npc}]</gradient> <dark_gray>»</dark_gray> <gray>{text}</gray>",
             "<gradient:#FF9966:#FF5E62><bold>[{npc}]</bold></gradient> <dark_gray>»</dark_gray> <gray>{text}</gray>");
 

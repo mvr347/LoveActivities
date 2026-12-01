@@ -233,7 +233,9 @@ public class NpcManager {
         if (player == null || !player.isOnline() || phrase == null || phrase.isBlank()) return;
         if (!plugin.getConfigManager().isNpcDialoguesEnabled()) return;
 
-        String name = NpcNames.normalize(npcName != null ? npcName : SessionManager.NPC_NAME);
+        // Plain name: the unified chat format colours it itself ([Name] >> text).
+        String name = NpcNames.normalize(npcName != null ? npcName : SessionManager.NPC_NAME)
+                .replaceAll("<[^<>]*>|[&§][0-9a-fk-orA-FK-OR]", "").trim();
         String format = plugin.getConfigManager().getNpcDialogueFormat();
         if (format == null || format.isBlank()) {
             format = ConfigManager.DEFAULT_DIALOGUE_FORMAT;
