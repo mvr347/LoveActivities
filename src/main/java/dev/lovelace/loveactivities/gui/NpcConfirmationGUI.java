@@ -30,6 +30,10 @@ public class NpcConfirmationGUI extends AbstractGUI {
 
     private final NpcActivityConfig npcConfig;
     private final BetInput input;
+    /** A game without a stake is started only by a second, explicit click ("Начать?"), never by the first one. */
+    private boolean confirmFriendly;
+    /** When the question was asked: a double click must not answer it before the player has read it. */
+    private long askedAt;
 
     public NpcConfirmationGUI(Player player, NpcActivityConfig npcConfig) {
         super(player, MenuLayout.SIZE, "<white>Игра с </white>" + npcConfig.getCustomName());
@@ -91,15 +95,18 @@ public class NpcConfirmationGUI extends AbstractGUI {
         }
 
         List<String> startLore = new ArrayList<>();
+        boolean askStart = input.bet() <= 0 && confirmFriendly;
         if (input.bet() > 0) {
             startLore.add("<gray>Ставка будет удержана до конца партии.</gray>");
+        } else if (askStart) {
+            startLore.add("<yellow>Начать партию без ставки?</yellow>");
         } else {
             startLore.add("<gray>Дружеская игра без ставки.</gray>");
         }
         startLore.add("");
-        startLore.add(Hints.act("ЛКМ", "принять"));
+        startLore.add(Hints.act("ЛКМ", askStart ? "начать" : "принять"));
         setItem(slots[next++], plugin.getHeadManager().createBuilder("ui.confirm_ready")
-                .name("<green>Принять</green>")
+                .name(askStart ? "<green>Начать?</green>" : "<green>Принять</green>")
                 .lore(startLore.toArray(new String[0]))
                 .build(), click -> start());
 
@@ -128,11 +135,21 @@ public class NpcConfirmationGUI extends AbstractGUI {
         }
         if (changed) SoundUtil.playClick(player);
         else SoundUtil.playError(player);
+        confirmFriendly = false;
         initializeItems();
     }
 
     private void start() {
         long bet = input.bet();
+        if (bet <= 0 && !confirmFriendly) {
+            // 2026-11-30: the first click on a game without a stake only asks "Начать?"; the game starts on the second.
+            confirmFriendly = true;
+            askedAt = System.currentTimeMillis();
+            SoundUtil.playClick(player);
+            initializeItems();
+            return;
+        }
+        if (bet <= 0 && System.currentTimeMillis() - askedAt < 500L) return;
         if (plugin.getSessionManager().isInGame(player.getUniqueId())) {
             player.closeInventory();
             SoundUtil.playError(player);

@@ -53,12 +53,12 @@ public class WarGUI extends AbstractGUI {
 
         if (game.getBet() > 0) {
             timerItem.lore(BetLore.withRest(game.getBet() * 2,
-                    "<gray>Счёт: <yellow>" + (p1 != null ? p1.getName() : "P1") + " [" + game.getWarWonP1() + "]</yellow> : <yellow>[" + game.getWarWonP2() + "] " + (p2 != null ? p2.getName() : "P2") + "</yellow></gray>"
+                    "<gray>Счёт: <yellow>" + (p1 != null ? p1.getName() : "P1") + " [" + game.getWarWonP1() + "]</yellow> : <yellow>[" + game.getWarWonP2() + "] " + plugin.getSessionManager().p2Name(game, p2, "P2") + "</yellow></gray>"
             ));
         } else {
             timerItem.lore(
                     "<gray>Режим: <white>Без ставки</white></gray>",
-                    "<gray>Счёт: <yellow>" + (p1 != null ? p1.getName() : "P1") + " [" + game.getWarWonP1() + "]</yellow> : <yellow>[" + game.getWarWonP2() + "] " + (p2 != null ? p2.getName() : "P2") + "</yellow></gray>"
+                    "<gray>Счёт: <yellow>" + (p1 != null ? p1.getName() : "P1") + " [" + game.getWarWonP1() + "]</yellow> : <yellow>[" + game.getWarWonP2() + "] " + plugin.getSessionManager().p2Name(game, p2, "P2") + "</yellow></gray>"
             );
         }
         setItem(4, timerItem.build());
@@ -86,7 +86,7 @@ public class WarGUI extends AbstractGUI {
 
         // Player 2 Info at Slot 16
         setItem(16, ItemBuilder.skull().playerHead(game.getPlayer2())
-                .name("<gradient:#FF9966:#FF5E62><bold>" + (p2 != null ? p2.getName() : "Игрок 2") + "</bold></gradient>")
+                .name("<gradient:#FF9966:#FF5E62><bold>" + plugin.getSessionManager().p2Name(game, p2, "Игрок 2") + "</bold></gradient>")
                 .lore(
                         "<gray>Выиграно карт: <gold><bold>" + game.getWarWonP2() + "</bold></gold></gray>",
                         "<gray>Карт в колоде: <yellow>" + game.getHandP2().size() + "</yellow></gray>"
@@ -110,7 +110,7 @@ public class WarGUI extends AbstractGUI {
 
         if (card2 != null) {
             setItem(24, CardItemBuilder.build(plugin, card2)
-                    .name("<yellow>" + (p2 != null ? p2.getName() : "P2") + ": " + card2.getFormattedName() + "</yellow>")
+                    .name("<yellow>" + plugin.getSessionManager().p2Name(game, p2, "P2") + ": " + card2.getFormattedName() + "</yellow>")
                     .lore("<gray>Сила: <gold>" + card2.getValue() + "</gold></gray>")
                     .build());
         } else {

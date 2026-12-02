@@ -769,7 +769,7 @@ public class CardsGame implements GameSession {
         Player p2 = Bukkit.getPlayer(player2);
         String p1Desc = score1.description();
         String p2Desc = score2.description();
-        String p2Name = isNpcMatch() ? SessionManager.NPC_NAME : (p2 != null ? p2.getName() : "Игрок 2");
+        String p2Name = plugin.getSessionManager().p2Name(this, p2, "Игрок 2");
 
         if (p1 != null) {
             p1.sendMessage(TextUtil.parse("<yellow><bold>--- ВСКРЫТИЕ КАРТ (ШОУДАУН) ---</bold></yellow>"));

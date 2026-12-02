@@ -70,7 +70,7 @@ public class BlackjackGUI extends AbstractGUI {
                     "<gray>Цель — набрать ближе к 21.</gray>",
                     "",
                     isP1Turn ? "<yellow>Сейчас ходит: <white>" + (p1 != null ? p1.getName() : "Игрок 1") + "</white></yellow>" :
-                               "<yellow>Сейчас ходит: <white>" + (isNpc ? SessionManager.NPC_NAME : (p2 != null ? p2.getName() : "Игрок 2")) + "</white></yellow>"
+                               "<yellow>Сейчас ходит: <white>" + (plugin.getSessionManager().p2Name(game, p2, "Игрок 2")) + "</white></yellow>"
             ));
         } else {
             timerItem.lore(
@@ -78,7 +78,7 @@ public class BlackjackGUI extends AbstractGUI {
                     "<gray>Цель — набрать ближе к 21.</gray>",
                     "",
                     isP1Turn ? "<yellow>Сейчас ходит: <white>" + (p1 != null ? p1.getName() : "Игрок 1") + "</white></yellow>" :
-                               "<yellow>Сейчас ходит: <white>" + (isNpc ? SessionManager.NPC_NAME : (p2 != null ? p2.getName() : "Игрок 2")) + "</white></yellow>"
+                               "<yellow>Сейчас ходит: <white>" + (plugin.getSessionManager().p2Name(game, p2, "Игрок 2")) + "</white></yellow>"
             );
         }
         setItem(4, timerItem.build());
@@ -115,7 +115,7 @@ public class BlackjackGUI extends AbstractGUI {
         }
 
         // Bottom Player (P2 or Dealer) Info at Slot 28
-        String p2Name = isNpc ? SessionManager.NPC_NAME : (p2 != null ? p2.getName() : "Игрок 2");
+        String p2Name = plugin.getSessionManager().p2Name(game, p2, "Игрок 2");
         String p2ScoreDisplay = (isNpc && isP1Turn && !game.isP1Finished()) ? "?" : String.valueOf(scoreP2);
         String p2Status = game.isP2Finished() ? (BlackjackDeck.isBust(handP2) ? "<red>ПЕРЕБОР</red>" : "<green>ОСТАНОВИЛСЯ</green>") : (!isP1Turn ? "<yellow>ХОДИТ...</yellow>" : "<gray>ЖДЁТ</gray>");
 
