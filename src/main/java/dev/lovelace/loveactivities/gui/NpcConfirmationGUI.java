@@ -32,6 +32,8 @@ public class NpcConfirmationGUI extends AbstractGUI {
     private final BetInput input;
     /** A game without a stake is started only by a second, explicit click ("Начать?"), never by the first one. */
     private boolean confirmFriendly;
+    /** When the question was asked: a double click must not answer it before the player has read it. */
+    private long askedAt;
 
     public NpcConfirmationGUI(Player player, NpcActivityConfig npcConfig) {
         super(player, MenuLayout.SIZE, "<white>Игра с </white>" + npcConfig.getCustomName());
@@ -142,10 +144,12 @@ public class NpcConfirmationGUI extends AbstractGUI {
         if (bet <= 0 && !confirmFriendly) {
             // 2026-11-30: the first click on a game without a stake only asks "Начать?"; the game starts on the second.
             confirmFriendly = true;
+            askedAt = System.currentTimeMillis();
             SoundUtil.playClick(player);
             initializeItems();
             return;
         }
+        if (bet <= 0 && System.currentTimeMillis() - askedAt < 500L) return;
         if (plugin.getSessionManager().isInGame(player.getUniqueId())) {
             player.closeInventory();
             SoundUtil.playError(player);

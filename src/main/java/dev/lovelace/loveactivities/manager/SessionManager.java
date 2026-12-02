@@ -266,7 +266,10 @@ public class SessionManager {
      */
     public String p2Name(GameSession session, Player p2, String fallback) {
         if (p2 != null) return p2.getName();
-        if (session != null && isNpc(session.getPlayer2())) return getNpcName(session.getSessionId());
+        // The NPC's own name may carry colour codes or tags: menus colour it themselves.
+        if (session != null && isNpc(session.getPlayer2())) {
+            return getNpcName(session.getSessionId()).replaceAll("<[^<>]*>|[&§][0-9a-fk-orA-FK-OR]", "").trim();
+        }
         return fallback;
     }
 
