@@ -122,7 +122,7 @@ public class CurrencyUtil {
     }
 
     public static String formatCoinsShort(long amount) {
-        if (amount <= 0) return "<white>%img_copper_coin%</white> 0 монет";
+        if (amount <= 0) return "<white>%img_copper_coin% 0 монет</white>";
         StringBuilder sb = new StringBuilder();
         long remaining = amount;
         for (Map.Entry<String, Long> entry : denominations(false).entrySet()) {
@@ -165,7 +165,7 @@ public class CurrencyUtil {
     }
 
     public static String formatCoinsWords(long amount) {
-        if (amount <= 0) return "0 монет";
+        if (amount <= 0) return "<white>0 монет</white>";
         StringBuilder sb = new StringBuilder();
         long remaining = amount;
         for (Map.Entry<String, Long> entry : denominations(false).entrySet()) {
@@ -173,7 +173,7 @@ public class CurrencyUtil {
             if (count > 0) {
                 remaining %= entry.getValue();
                 if (sb.length() > 0) sb.append(" ");
-                sb.append(getCoinFontImage(entry.getKey())).append(" ").append(getCoinNameRu(entry.getKey())).append(" <white>x").append(count).append("</white>");
+                sb.append(getCoinFontImage(entry.getKey())).append(" <white>").append(getCoinNameRu(entry.getKey())).append(" x").append(count).append("</white>");
             }
         }
         return sb.toString();

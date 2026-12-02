@@ -681,12 +681,12 @@ public class CardsGame implements GameSession {
             pokerP1Acted = false;
         }
 
-        Notify.actionBar(player, TextUtil.parse("<gold><bold>▲ Вы повысили ставки на +" + addition + " монет (Ставки: " + pokerPot + ")</bold></gold>"));
+        Notify.actionBar(player, TextUtil.parse("<gold><bold>▲ Вы повысили ставки на </bold></gold><white><bold>+" + addition + " монет</bold></white><gold><bold> (Ставки: </bold></gold><white><bold>" + pokerPot + "</bold></white><gold><bold>)</bold></gold>"));
         SoundUtil.playSuccess(player);
 
         Player opp = Bukkit.getPlayer(getOpponent(player.getUniqueId()));
         if (opp != null && !isNpcMatch()) {
-            Notify.actionBar(opp, TextUtil.parse("<gold>▲ Соперник повысил ставку (Ставки: " + pokerPot + ")</gold>"));
+            Notify.actionBar(opp, TextUtil.parse("<gold>▲ Соперник повысил ставку (Ставки: </gold><white>" + pokerPot + "</white><gold>)</gold>"));
             SoundUtil.playChallenge(opp);
         }
 
