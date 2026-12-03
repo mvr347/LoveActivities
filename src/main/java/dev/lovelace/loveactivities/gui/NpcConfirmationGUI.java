@@ -30,7 +30,6 @@ public class NpcConfirmationGUI extends AbstractGUI {
 
     private final NpcActivityConfig npcConfig;
     private final BetInput input;
-    /** When the question was asked: a double click must not answer it before the player has read it. */
 
     public NpcConfirmationGUI(Player player, NpcActivityConfig npcConfig) {
         super(player, MenuLayout.SIZE, "<white>Игра с </white>" + npcConfig.getCustomName());
