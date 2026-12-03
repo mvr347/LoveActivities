@@ -321,13 +321,18 @@ public class SessionManager {
 
     private final Set<UUID> endedSessions = Collections.newSetFromMap(new ConcurrentHashMap<>());
 
+    private static final String AUTOLOSE_GUI_CLOSE = "autolose_gui_close";
+
     public void handleAutoLose(GameSession session, UUID loserUuid, String reasonKey) {
         if (endedSessions.contains(session.getSessionId()) || session.getState() == GameState.CANCELLED) return;
         UUID winnerUuid = session.getOpponent(loserUuid);
         Player loser = Bukkit.getPlayer(loserUuid);
         Player winner = Bukkit.getPlayer(winnerUuid);
-        if (loser != null && loser.isOnline()) plugin.getLocaleManager().send(loser, reasonKey, Map.of("player", loser.getName()));
-        if (winner != null && winner.isOnline() && !isNpc(winnerUuid)) plugin.getLocaleManager().send(winner, reasonKey, Map.of("player", loser != null ? loser.getName() : "Opponent"));
+        // 2026-12-03: closing the game window is a quiet forfeit - no "player closed the menu and lost" line in the chat
+        // (the key has no message at all in messages.yml, so it also printed "Missing message").
+        boolean quiet = AUTOLOSE_GUI_CLOSE.equals(reasonKey) || !plugin.getLocaleManager().hasKey(reasonKey);
+        if (!quiet && loser != null && loser.isOnline()) plugin.getLocaleManager().send(loser, reasonKey, Map.of("player", loser.getName()));
+        if (!quiet && winner != null && winner.isOnline() && !isNpc(winnerUuid)) plugin.getLocaleManager().send(winner, reasonKey, Map.of("player", loser != null ? loser.getName() : "Opponent"));
         handleWinner(session, winnerUuid);
     }
 
