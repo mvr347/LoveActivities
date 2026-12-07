@@ -35,6 +35,7 @@ public class LoveActivities extends JavaPlugin {
     private PlayerSettingsDao playerSettingsDao;
     private PlayerStatsDao playerStatsDao;
     private OfflinePayoutDao offlinePayoutDao;
+    private dev.lovelace.loveactivities.database.EscrowDao escrowDao;
 
     private LoveCoreBridge loveCoreBridge;
     private BetLogger betLogger;
@@ -76,6 +77,10 @@ public class LoveActivities extends JavaPlugin {
         this.playerSettingsDao = new PlayerSettingsDao(databaseManager);
         this.playerStatsDao = new PlayerStatsDao(databaseManager);
         this.offlinePayoutDao = new OfflinePayoutDao(databaseManager);
+        this.escrowDao = new dev.lovelace.loveactivities.database.EscrowDao(databaseManager, getLogger(), SessionManager.NPC_UUID);
+        // No game can be running at startup, so every stored escrow row belongs to a game the last run never finished.
+        int recovered = escrowDao.recover();
+        if (recovered > 0) getLogger().warning("Refunded the stakes of " + recovered + " game(s) left over from an unclean shutdown.");
 
         // 3. Integrations & Logger
         this.loveCoreBridge = new LoveCoreBridge();
@@ -185,6 +190,10 @@ public class LoveActivities extends JavaPlugin {
             if (statsManager != null) statsManager.saveAll();
         });
 
+        safeDisable("EscrowDao", () -> {
+            if (escrowDao != null) escrowDao.shutdown();
+        });
+
         safeDisable("DatabaseManager", () -> {
             if (databaseManager != null) databaseManager.shutdown();
         });
@@ -223,6 +232,10 @@ public class LoveActivities extends JavaPlugin {
 
     public DatabaseManager getDatabaseManager() {
         return databaseManager;
+    }
+
+    public dev.lovelace.loveactivities.database.EscrowDao getEscrowDao() {
+        return escrowDao;
     }
 
     public OfflinePayoutDao getOfflinePayoutDao() {
