@@ -172,6 +172,7 @@ public class SessionManager {
             if (p2 != null && !isNpc(p2.getUniqueId())) sessionsByPlayer.put(p2.getUniqueId(), session);
             escrowP1.put(session.getSessionId(), potP1);
             escrowP2.put(session.getSessionId(), potP2);
+            persistEscrow(session);
             String lang = plugin.getConfigManager().getLanguage();
             String gName = gameType.getDisplayName(lang);
             plugin.getLocaleManager().send(p1, "game_started", Map.of("game", gName));
@@ -251,6 +252,7 @@ public class SessionManager {
         sessionsByPlayer.put(player.getUniqueId(), session);
         escrowP1.put(session.getSessionId(), bet);
         escrowP2.put(session.getSessionId(), bet);
+        persistEscrow(session);
         if (npcConfig != null) npcConfigsBySession.put(session.getSessionId(), npcConfig);
         npcNamesBySession.put(session.getSessionId(), npcName);
 
@@ -289,6 +291,14 @@ public class SessionManager {
         } else {
             escrowP2.compute(sessionId, (k, v) -> (v == null ? 0L : v) + amount);
         }
+        persistEscrow(session);
+    }
+
+    /** Mirrors the in-memory stakes into the database so a crash cannot swallow them (see EscrowDao). */
+    private void persistEscrow(GameSession session) {
+        UUID id = session.getSessionId();
+        plugin.getEscrowDao().hold(id, session.getPlayer1(), session.getPlayer2(),
+                escrowP1.getOrDefault(id, 0L), isNpc(session.getPlayer2()) ? 0L : escrowP2.getOrDefault(id, 0L));
     }
 
     private void tickSessions() {
@@ -338,6 +348,8 @@ public class SessionManager {
 
     public void handleWinner(GameSession session, UUID winnerUuid) {
         if (!endedSessions.add(session.getSessionId())) return;
+        // Before any payout: if the server dies in between, a missing refund is better than a doubled one.
+        plugin.getEscrowDao().release(session.getSessionId());
         session.setState(GameState.FINISHED);
         UUID loserUuid = session.getOpponent(winnerUuid);
         boolean isNpc = isNpc(session.getPlayer2());
@@ -383,6 +395,8 @@ public class SessionManager {
 
     public void handleDraw(GameSession session) {
         if (!endedSessions.add(session.getSessionId())) return;
+        // Before any payout: if the server dies in between, a missing refund is better than a doubled one.
+        plugin.getEscrowDao().release(session.getSessionId());
         session.setState(GameState.FINISHED);
         UUID p1Id = session.getPlayer1();
         UUID p2Id = session.getPlayer2();
@@ -417,6 +431,8 @@ public class SessionManager {
 
     public void handleCancelAndRefund(GameSession session, String reasonKey) {
         if (!endedSessions.add(session.getSessionId())) return;
+        // Before any payout: if the server dies in between, a missing refund is better than a doubled one.
+        plugin.getEscrowDao().release(session.getSessionId());
         session.setState(GameState.CANCELLED);
         UUID p1Id = session.getPlayer1();
         UUID p2Id = session.getPlayer2();
