@@ -102,8 +102,11 @@ public class NpcInteractListener implements Listener {
             return;
         }
 
+        // Bypass mode lifts the NPC's refusal mood and the accept roll (a cooldown, not a safety rule).
+        boolean bypass = dev.lovelace.lovecore.api.LoveCore.bypassing(player);
+
         // 1. Check if NPC is in a temporary refusal mood
-        if (config.isRefusing()) {
+        if (!bypass && config.isRefusing()) {
             long remainingSec = Math.max(1, (config.getRefusedUntil() - now) / 1000L);
             long remainingMin = (remainingSec + 59) / 60;
             String refuse = config.getRandomDialogue("refuse");
@@ -116,7 +119,7 @@ public class NpcInteractListener implements Listener {
         // 2. Check accept chance
         double roll = random.nextDouble();
         double acceptChance = config.getAcceptChance();
-        if (roll > acceptChance) {
+        if (!bypass && roll > acceptChance) {
             // NPC enters a refusal period
             int cooldownMins = config.getRefusalCooldownMinutes();
             if (cooldownMins <= 0) cooldownMins = 3 + random.nextInt(6);

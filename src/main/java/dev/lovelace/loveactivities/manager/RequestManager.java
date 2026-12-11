@@ -46,7 +46,8 @@ public class RequestManager {
         long now = System.currentTimeMillis();
         long last = cooldowns.getOrDefault(senderId, 0L);
         int cdSec = plugin.getConfigManager().getRequestCooldownSeconds();
-        if (now - last < cdSec * 1000L) {
+        // Bypass mode lifts the request cooldown only; busy/DND/blacklist checks below still apply.
+        if (!dev.lovelace.lovecore.api.LoveCore.bypassing(sender) && now - last < cdSec * 1000L) {
             long remaining = Math.max(1, (cdSec * 1000L - (now - last)) / 1000L);
             plugin.getLocaleManager().send(sender, "request_cooldown", Map.of("seconds", String.valueOf(remaining)));
             SoundUtil.playError(sender);

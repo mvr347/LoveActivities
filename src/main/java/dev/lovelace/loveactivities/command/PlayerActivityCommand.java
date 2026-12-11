@@ -122,6 +122,23 @@ public class PlayerActivityCommand implements CommandExecutor, TabCompleter {
                 dev.lovelace.loveactivities.manager.NpcManager.idForKey(args[1]), name, type, 0L, maxBet, true);
         config.setNpcKey(args[1]);
         SoundUtil.playChallenge(player);
+        java.util.OptionalLong explicit = NpcDialogBet.parse(args);
+        if (explicit.isPresent()) {
+            // The calling dialog already settled the stake (0 = free game): no second confirmation window.
+            long bet = NpcDialogBet.clamp(explicit.getAsLong(), maxBet, plugin.getLoveCoreBridge().getBalance(player));
+            if (bet > 0 && !plugin.getLoveCoreBridge().hasBalance(player, bet)) {
+                SoundUtil.playError(player);
+                return;
+            }
+            // Same hand-off as the confirmation window: close the dialog, start on a later tick (window packet races).
+            player.closeInventory();
+            final var gameType = type;
+            org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (!player.isOnline()) return;
+                plugin.getSessionManager().startNpcSession(player, gameType, bet, name, config);
+            }, 2L);
+            return;
+        }
         new dev.lovelace.loveactivities.gui.NpcConfirmationGUI(player, config).open();
     }
 
