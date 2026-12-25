@@ -81,6 +81,8 @@ public class TextUtil {
     public static String replaceFontImages(Player player, String text) {
         if (text == null || text.isBlank()) return text;
 
+        text = OwnContent.glyphs(text);
+
         // 1. Try PlaceholderAPI first if available
         if (text.contains("%") && Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             try {

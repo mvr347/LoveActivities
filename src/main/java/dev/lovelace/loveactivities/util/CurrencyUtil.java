@@ -209,6 +209,11 @@ public class CurrencyUtil {
     }
 
     private static String getItemsAdderId(ItemStack item) {
+        if (OwnContent.active()) {
+            // Same shape as CustomStack#getId: the name without the namespace.
+            String own = OwnContent.itemId(item);
+            return own == null ? null : own.substring(own.indexOf(':') + 1);
+        }
         try {
             Class<?> customStackClass = Class.forName("dev.lone.itemsadder.api.CustomStack");
             Method byItemStackMethod = customStackClass.getMethod("byItemStack", ItemStack.class);
@@ -222,6 +227,13 @@ public class CurrencyUtil {
     }
 
     public static ItemStack createCoinItem(String coinKey, int amount) {
+        ItemStack own = OwnContent.item("voidcore:" + coinKey);
+        if (own == null) own = OwnContent.item(coinKey);
+        if (own != null) {
+            own.setAmount(amount);
+            return own;
+        }
+
         // Try creating via ItemsAdder
         try {
             Class<?> customStackClass = Class.forName("dev.lone.itemsadder.api.CustomStack");

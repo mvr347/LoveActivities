@@ -43,6 +43,7 @@ public class CardItemBuilder {
     }
 
     public static ItemStack getCustomStack(String id) {
+        if (OwnContent.active()) return OwnContent.item(id);
         initReflection();
         if (getInstanceMethod == null || getItemStackMethod == null || id == null || id.isBlank()) {
             return null;
